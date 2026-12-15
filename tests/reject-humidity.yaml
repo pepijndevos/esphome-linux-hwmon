@@ -1,0 +1,15 @@
+esphome:
+  name: hwmon-reject-humidity
+
+host:
+  mac_address: "02:00:00:00:00:04"
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+sensor:
+  - platform: linux_hwmon
+    device: "0000:03:00.0"
+    attribute: humidity1_input

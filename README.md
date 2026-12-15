@@ -77,7 +77,8 @@ Configuration options:
 - `update_interval` (*Optional*, default `60s`): polling interval.
 - All standard ESPHome sensor options (`name`, `unit_of_measurement`, `device_class`, `state_class`, `accuracy_decimals`, `filters`, `internal`, ...).
 
-Default scaling and metadata are derived from the kernel hwmon ABI prefix and can be overridden in YAML:
+Default scaling and metadata are derived from the kernel hwmon ABI prefix (`freq` is an amdgpu
+extension, not part of the core hwmon ABI) and can be overridden in YAML:
 
 | Prefix   | Raw unit | Scale  | Unit | `device_class` | `state_class`      | `EBUSY` behavior |
 |----------|----------|--------|------|----------------|--------------------|------------------|

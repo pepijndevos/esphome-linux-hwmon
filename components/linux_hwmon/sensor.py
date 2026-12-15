@@ -47,7 +47,7 @@ DEFAULTS = {
     "temp": (1e-3, UNIT_CELSIUS, DEVICE_CLASS_TEMPERATURE, STATE_CLASS_MEASUREMENT, 1),
     "in": (1e-3, UNIT_VOLT, DEVICE_CLASS_VOLTAGE, STATE_CLASS_MEASUREMENT, 3),
     "curr": (1e-3, UNIT_AMPERE, DEVICE_CLASS_CURRENT, STATE_CLASS_MEASUREMENT, 3),
-    "energy": (1e-6, "J", DEVICE_CLASS_ENERGY, STATE_CLASS_TOTAL_INCREASING, 2),
+    "energy": (1e-6, "J", DEVICE_CLASS_ENERGY, STATE_CLASS_TOTAL_INCREASING, 0),
     "fan": (1.0, UNIT_REVOLUTIONS_PER_MINUTE, DEVICE_CLASS_EMPTY, STATE_CLASS_MEASUREMENT, 0),
     "freq": (1e-6, "MHz", DEVICE_CLASS_FREQUENCY, STATE_CLASS_MEASUREMENT, 0),
 }
@@ -55,7 +55,10 @@ DEFAULTS = {
 
 def _apply_defaults(config: ConfigType) -> ConfigType:
     attribute = config[CONF_ATTRIBUTE]
-    match = re.fullmatch(r"([a-z]+)\d+_[a-z0-9_]+", attribute)
+    match = re.fullmatch(
+        r"([a-z]+)\d+_(input|average|cap|lcrit|crit|crit_hyst|min|max|max_hyst|lowest|highest|emergency|target)",
+        attribute,
+    )
     if match is None or match[1] not in DEFAULTS:
         raise cv.Invalid(
             f"Unsupported hwmon attribute '{attribute}'; expected a name like "
@@ -72,7 +75,7 @@ CONFIG_SCHEMA = cv.All(
     sensor.sensor_schema(LinuxHwmonSensor)
     .extend(
         {
-            cv.Required(CONF_DEVICE): cv.string_strict,
+            cv.Required(CONF_DEVICE): cv.All(cv.string_strict, cv.Length(min=1)),
             cv.Required(CONF_ATTRIBUTE): cv.string_strict,
             cv.Optional(CONF_SCALE): cv.float_,
         }

@@ -15,7 +15,9 @@ static const char *const TAG = "linux_hwmon";
 static std::string find_hwmon_dir(const std::string &device) {
   std::error_code ec;
   for (const auto &entry : std::filesystem::directory_iterator("/sys/class/hwmon", ec)) {
-    if (std::filesystem::read_symlink(entry.path() / "device", ec).filename() == device)
+    std::error_code link_ec;
+    auto target = std::filesystem::read_symlink(entry.path() / "device", link_ec);
+    if (!link_ec && target.filename() == device)
       return entry.path();
   }
   return "";
@@ -55,12 +57,14 @@ void LinuxHwmonSensor::dump_config() {
 void LinuxHwmonSensor::update() {
   long long raw;
   int err = read_integer(this->path_, raw);
-  if (err == 0) {
+  // Runtime-suspended: the driver refuses the read instead of waking the device.
+  const bool suspended = err == EBUSY || err == EPERM;
+  if (err == 0 || suspended) {
     this->status_clear_warning();
-    this->publish_state(raw * this->scale_);
-  } else if (err == EBUSY) {
-    // Runtime-suspended: the driver refuses the read instead of waking the device.
-    this->publish_state(this->attribute_.starts_with("power") ? 0.0f : NAN);
+    if (err == 0)
+      this->publish_state(raw * this->scale_);
+    else
+      this->publish_state(this->attribute_.starts_with("power") ? 0.0f : NAN);
   } else {
     this->status_set_warning((this->device_ + "/" + this->attribute_ + ": " + strerror(err)).c_str());
     this->publish_state(NAN);

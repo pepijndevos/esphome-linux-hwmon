@@ -10,7 +10,7 @@ class LinuxHwmonSensor : public sensor::Sensor, public PollingComponent {
  public:
   void set_device(const std::string &device) { this->device_ = device; }
   void set_attribute(const std::string &attribute) { this->attribute_ = attribute; }
-  void set_scale(double scale) { this->scale_ = scale; }
+  void set_scale(float scale) { this->scale_ = scale; }
 
   void setup() override;
   void update() override;
@@ -20,7 +20,7 @@ class LinuxHwmonSensor : public sensor::Sensor, public PollingComponent {
   std::string device_;
   std::string attribute_;
   std::string path_;
-  double scale_{1.0};
+  float scale_{1.0f};
 };
 
 }  // namespace esphome::linux_hwmon

@@ -47,13 +47,16 @@ static const NvmlLib &nvml() {
 }
 
 void NvmlSensor::setup() {
-  if (nvml().get_handle == nullptr)
+  if (nvml().get_handle == nullptr) {
+    this->status_set_error(LOG_STR("NVML unavailable"));
     return;
+  }
 
   int rc = nvml().get_handle(this->index_, &this->device_);
   if (rc != 0) {
     ESP_LOGE(TAG, "nvmlDeviceGetHandleByIndex_v2(%u) failed: rc=%d", this->index_, rc);
     this->device_ = nullptr;
+    this->status_set_error(LOG_STR("NVML device lookup failed"));
   }
 }
 

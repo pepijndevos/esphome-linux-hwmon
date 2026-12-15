@@ -9,7 +9,6 @@ logger:
 
 api:
   # Add encryption: { key: !secret api_key } for production deployments.
-  port: 6053
 
 preferences:
   flash_write_interval: 1min

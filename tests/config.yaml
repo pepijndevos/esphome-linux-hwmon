@@ -1,0 +1,53 @@
+esphome:
+  name: hwmon-config-test
+
+host:
+  mac_address: "02:00:00:00:00:02"
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+sensor:
+  - platform: linux_hwmon
+    device: "0000:03:00.0"
+    attribute: power1_average
+    name: "Power"
+
+  - platform: linux_hwmon
+    device: "0000:03:00.0"
+    attribute: temp1_input
+    name: "Temperature"
+
+  - platform: linux_hwmon
+    device: "0000:03:00.0"
+    attribute: in0_input
+    name: "Voltage"
+
+  - platform: linux_hwmon
+    device: "0000:03:00.0"
+    attribute: curr1_input
+    name: "Current"
+
+  - platform: linux_hwmon
+    device: "0000:03:00.0"
+    attribute: energy1_input
+    name: "Energy"
+
+  - platform: linux_hwmon
+    device: "0000:03:00.0"
+    attribute: fan1_input
+    name: "Fan"
+
+  - platform: linux_hwmon
+    device: "0000:03:00.0"
+    attribute: freq1_input
+    name: "Frequency"
+
+  - platform: linux_hwmon
+    device: "0000:03:00.0"
+    attribute: power1_average
+    name: "Override"
+    scale: 0.001
+    unit_of_measurement: kW
