@@ -110,6 +110,15 @@ Configuration options:
 
 At least one of `energy` and `power` is required.
 
+## Energy chart for a PR description
+
+`tools/energy_today.py` prints a Mermaid bar chart of today's kWh per Home Assistant energy sensor
+(from HA's 5-minute statistics), ready to paste into a GitHub PR description:
+
+```sh
+HASS_TOKEN=... tools/energy_today.py "☀️ Solar=sensor.solar_energy" "RTX 5000=sensor.rtx_5000_energy"
+```
+
 ## Building the example
 
 ```sh
