@@ -7,6 +7,7 @@ namespace esphome::nvml {
 
 class NvmlSensor : public PollingComponent {
   SUB_SENSOR(energy)
+  SUB_SENSOR(power)
 
  public:
   void set_index(unsigned int index) { this->index_ = index; }

@@ -3,7 +3,7 @@
 ESPHome external components for the Linux `host` platform:
 
 - **`linux_hwmon`** — reads sensors from `/sys/class/hwmon` matched by stable device symlink name.
-- **`nvml`** — reads total GPU energy (kWh) from `libnvidia-ml.so.1` via runtime `dlopen`.
+- **`nvml`** — reads total GPU energy (kWh) and power (W) from `libnvidia-ml.so.1` via runtime `dlopen`.
 
 Intended for reporting Linux GPU/system power, energy (via ESPHome's stock `integration` sensor),
 temperatures, fans, voltages, currents, and frequencies to Home Assistant.
@@ -97,14 +97,18 @@ devices log an error at setup and publish `NAN`.
 ### `nvml`
 
 Loads `libnvidia-ml.so.1` at runtime with `dlopen` (no link-time dependency on CUDA/NVML) and reads
-`nvmlDeviceGetTotalEnergyConsumption` (mJ → kWh). If the library is absent or NVML fails, it logs
-once and publishes `NAN`.
+`nvmlDeviceGetTotalEnergyConsumption` (mJ → kWh) and `nvmlDeviceGetPowerUsage` (mW → W; the raw
+reading, instantaneous on Turing and older, a 1 s average on Ampere and newer). If the library is
+absent or NVML fails, it logs an error and the sensors stay unknown.
 
 Configuration options:
 
 - `index` (*Optional*, default `0`): NVML GPU index.
 - `update_interval` (*Optional*, default `60s`): polling interval.
-- `energy` (**Required**): sensor configuration (defaults: `kWh`, `device_class: energy`, `state_class: total_increasing`, `accuracy_decimals: 4`).
+- `energy` (*Optional*): sensor configuration (defaults: `kWh`, `device_class: energy`, `state_class: total_increasing`, `accuracy_decimals: 4`).
+- `power` (*Optional*): sensor configuration (defaults: `W`, `device_class: power`, `state_class: measurement`, `accuracy_decimals: 1`).
+
+At least one of `energy` and `power` is required.
 
 ## Building the example
 

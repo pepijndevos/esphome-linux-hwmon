@@ -73,8 +73,13 @@ sensor:
 
   - platform: nvml
     index: 0
+    update_interval: 10s
     energy:
       name: "NVIDIA RTX 5000 Energy"
+      filters:
+        - throttle: 60s
+    power:
+      name: "NVIDIA RTX 5000 Power"
 
   - platform: linux_hwmon
     device: "0000:03:00.0"
