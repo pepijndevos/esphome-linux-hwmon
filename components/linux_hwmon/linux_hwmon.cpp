@@ -57,14 +57,13 @@ void LinuxHwmonSensor::dump_config() {
 void LinuxHwmonSensor::update() {
   long long raw;
   int err = read_integer(this->path_, raw);
-  // Runtime-suspended: the driver refuses the read instead of waking the device.
-  const bool suspended = err == EBUSY || err == EPERM;
-  if (err == 0 || suspended) {
+  if (err == 0) {
     this->status_clear_warning();
-    if (err == 0)
-      this->publish_state(raw * this->scale_);
-    else
-      this->publish_state(this->attribute_.starts_with("power") ? 0.0f : NAN);
+    this->publish_state(raw * this->scale_);
+  } else if (err == EBUSY || err == EPERM) {
+    // Runtime-suspended: the driver refuses the read instead of waking the device.
+    this->status_clear_warning();
+    this->publish_state(this->attribute_.starts_with("power") ? 0.0f : NAN);
   } else {
     this->status_set_warning((this->device_ + "/" + this->attribute_ + ": " + strerror(err)).c_str());
     this->publish_state(NAN);
