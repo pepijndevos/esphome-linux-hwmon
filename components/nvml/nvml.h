@@ -6,9 +6,10 @@
 namespace esphome::nvml {
 
 class NvmlSensor : public PollingComponent {
+  SUB_SENSOR(energy)
+
  public:
   void set_index(unsigned int index) { this->index_ = index; }
-  void set_energy_sensor(sensor::Sensor *energy_sensor) { this->energy_sensor_ = energy_sensor; }
 
   void setup() override;
   void update() override;
@@ -17,8 +18,6 @@ class NvmlSensor : public PollingComponent {
  protected:
   unsigned int index_{0};
   void *device_{nullptr};
-  sensor::Sensor *energy_sensor_{nullptr};
-  bool error_logged_{false};
 };
 
 }  // namespace esphome::nvml
