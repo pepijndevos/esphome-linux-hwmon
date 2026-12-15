@@ -1,0 +1,84 @@
+esphome:
+  name: pepijn-arch
+
+host:
+  mac_address: "02:00:00:6e:72:67"
+
+logger:
+  level: INFO
+
+api:
+  # Add encryption: { key: !secret api_key } for production deployments.
+  port: 6053
+
+preferences:
+  flash_write_interval: 1min
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+sensor:
+  - platform: linux_hwmon
+    device: "0000:03:00.0"
+    attribute: power1_average
+    id: rx7600_power_raw
+    update_interval: 100ms
+    internal: true
+
+  - platform: copy
+    source_id: rx7600_power_raw
+    name: "AMD RX 7600 XT Power"
+    filters:
+      - throttle_average: 10s
+
+  - platform: integration
+    sensor: rx7600_power_raw
+    name: "AMD RX 7600 XT Energy"
+    time_unit: h
+    restore: true
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 4
+    filters:
+      - multiply: 0.001
+      - throttle: 60s
+
+  - platform: linux_hwmon
+    device: "0000:14:00.0"
+    attribute: power1_input
+    id: raphael_apu_power_raw
+    update_interval: 100ms
+    internal: true
+
+  - platform: copy
+    source_id: raphael_apu_power_raw
+    name: "AMD Raphael APU Package Power (CPU+iGPU)"
+    filters:
+      - throttle_average: 10s
+
+  - platform: integration
+    sensor: raphael_apu_power_raw
+    name: "AMD Raphael APU Package Energy (CPU+iGPU)"
+    time_unit: h
+    restore: true
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 4
+    filters:
+      - multiply: 0.001
+      - throttle: 60s
+
+  - platform: nvml
+    index: 0
+    energy:
+      name: "NVIDIA RTX 5000 Energy"
+
+  - platform: linux_hwmon
+    device: "0000:03:00.0"
+    attribute: temp1_input
+    name: "AMD RX 7600 XT Temperature"
+    update_interval: 30s
