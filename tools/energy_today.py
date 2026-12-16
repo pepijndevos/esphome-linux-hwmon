@@ -2,7 +2,7 @@
 # /// script
 # dependencies = ["websockets"]
 # ///
-"""Print a Mermaid bar chart of today's energy per Home Assistant sensor, e.g. for a PR description.
+"""Print today's energy in kWh per Home Assistant sensor, one `label<TAB>kWh` line each.
 
     HASS_TOKEN=... energy_today.py "☀️ Solar=sensor.solaredge_ac_energy_kwh" "RTX 5000=sensor.rtx_5000_energy"
 
@@ -45,15 +45,8 @@ def main():
     url = os.environ.get("HASS_URL", "http://homeassistant.local:8123")
     kwh = asyncio.run(kwh_since(url, os.environ["HASS_TOKEN"], list(bars.values()), start))
 
-    labels = ", ".join(json.dumps(label, ensure_ascii=False) for label in bars)
-    values = ", ".join(f"{kwh[e]:.2f}" for e in bars.values())
-    print(f"""```mermaid
-xychart-beta
-  title "Energy today, {start:%Y-%m-%d} (kWh)"
-  x-axis [{labels}]
-  y-axis "kWh"
-  bar [{values}]
-```""")
+    for label, entity_id in bars.items():
+        print(f"{label}\t{kwh[entity_id]:.2f}")
 
 
 if __name__ == "__main__":
