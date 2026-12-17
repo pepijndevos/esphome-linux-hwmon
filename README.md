@@ -75,6 +75,11 @@ Configuration options:
 - `attribute` (**Required**): hwmon sysfs file name (e.g. `power1_average`, `temp1_input`, `fan1_input`).
 - `scale` (*Optional*): multiplier applied to the raw integer value.
 - `update_interval` (*Optional*, default `60s`): polling interval.
+- `kfd_idle_interval` (*Optional*): must be strictly greater than `update_interval`. While any KFD
+  (ROCm/HIP) process exists (`/sys/class/kfd/kfd/proc` non-empty) reads happen every
+  `update_interval`; otherwise reads are throttled to at most every `kfd_idle_interval`, so an idle
+  amdgpu can runtime-suspend. Keep it above the driver's `autosuspend_delay_ms` (5 s). Not tied to a
+  specific GPU — any KFD process counts.
 - All standard ESPHome sensor options (`name`, `unit_of_measurement`, `device_class`, `state_class`, `accuracy_decimals`, `filters`, `internal`, ...).
 
 Default scaling and metadata are derived from the kernel hwmon ABI prefix (`freq` is an amdgpu

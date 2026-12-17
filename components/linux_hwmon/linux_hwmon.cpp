@@ -6,6 +6,7 @@
 #include <cstring>
 #include <filesystem>
 
+#include "esphome/core/hal.h"
 #include "esphome/core/log.h"
 
 namespace esphome::linux_hwmon {
@@ -35,6 +36,15 @@ static int read_integer(const std::string &path, long long &value) {
   return ok ? 0 : err;
 }
 
+static bool kfd_busy() {
+  std::error_code ec;
+  for (const auto &entry : std::filesystem::directory_iterator("/sys/class/kfd/kfd/proc", ec)) {
+    (void) entry;
+    return true;
+  }
+  return false;
+}
+
 void LinuxHwmonSensor::setup() {
   std::string dir = find_hwmon_dir(this->device_);
   if (dir.empty()) {
@@ -51,10 +61,16 @@ void LinuxHwmonSensor::dump_config() {
                 "  Attribute: %s\n"
                 "  Path: %s",
                 this->device_.c_str(), this->attribute_.c_str(), this->path_.c_str());
+  if (this->kfd_idle_interval_ != 0)
+    ESP_LOGCONFIG(TAG, "  KFD idle interval: %u ms", this->kfd_idle_interval_);
   LOG_UPDATE_INTERVAL(this);
 }
 
 void LinuxHwmonSensor::update() {
+  // Reads of an awake amdgpu reset its runtime-autosuspend timer, so throttle reads while idle (KFD processes hold the card awake anyway).
+  if (this->kfd_idle_interval_ != 0 && !kfd_busy() && millis() - this->last_read_ < this->kfd_idle_interval_)
+    return;
+  this->last_read_ = millis();
   long long raw;
   int err = read_integer(this->path_, raw);
   if (err == 0) {
