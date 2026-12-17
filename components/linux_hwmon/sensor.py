@@ -72,8 +72,7 @@ def _apply_defaults(config: ConfigType) -> ConfigType:
 
 def _check_kfd_idle(config: ConfigType) -> ConfigType:
     if CONF_KFD_IDLE_INTERVAL in config:
-        update_interval = config.get(CONF_UPDATE_INTERVAL)
-        if update_interval is not None and config[CONF_KFD_IDLE_INTERVAL] <= update_interval:
+        if config[CONF_KFD_IDLE_INTERVAL] <= config[CONF_UPDATE_INTERVAL]:
             raise cv.Invalid(
                 "kfd_idle_interval must be strictly greater than update_interval",
                 path=[CONF_KFD_IDLE_INTERVAL],

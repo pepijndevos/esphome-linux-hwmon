@@ -79,7 +79,8 @@ Configuration options:
   (ROCm/HIP) process exists (`/sys/class/kfd/kfd/proc` non-empty) reads happen every
   `update_interval`; otherwise reads are throttled to at most every `kfd_idle_interval`, so an idle
   amdgpu can runtime-suspend. Keep it above the driver's `autosuspend_delay_ms` (5 s). Not tied to a
-  specific GPU — any KFD process counts.
+  specific GPU — any KFD process counts — and graphics/video load without a KFD process is only
+  sampled every `kfd_idle_interval`.
 - All standard ESPHome sensor options (`name`, `unit_of_measurement`, `device_class`, `state_class`, `accuracy_decimals`, `filters`, `internal`, ...).
 
 Default scaling and metadata are derived from the kernel hwmon ABI prefix (`freq` is an amdgpu

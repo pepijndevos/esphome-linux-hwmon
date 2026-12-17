@@ -37,12 +37,8 @@ static int read_integer(const std::string &path, long long &value) {
 }
 
 static bool kfd_busy() {
-  std::error_code ec;
-  for (const auto &entry : std::filesystem::directory_iterator("/sys/class/kfd/kfd/proc", ec)) {
-    (void) entry;
-    return true;
-  }
-  return false;
+  std::error_code ec;  // no KFD at all counts as idle
+  return std::filesystem::directory_iterator("/sys/class/kfd/kfd/proc", ec) != std::filesystem::directory_iterator();
 }
 
 void LinuxHwmonSensor::setup() {
