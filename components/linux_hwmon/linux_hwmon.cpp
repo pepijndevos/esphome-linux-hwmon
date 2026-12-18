@@ -36,11 +36,6 @@ static int read_integer(const std::string &path, long long &value) {
   return ok ? 0 : err;
 }
 
-static bool kfd_busy() {
-  std::error_code ec;  // no KFD at all counts as idle
-  return std::filesystem::directory_iterator("/sys/class/kfd/kfd/proc", ec) != std::filesystem::directory_iterator();
-}
-
 void LinuxHwmonSensor::setup() {
   std::string dir = find_hwmon_dir(this->device_);
   if (dir.empty()) {
@@ -57,23 +52,33 @@ void LinuxHwmonSensor::dump_config() {
                 "  Attribute: %s\n"
                 "  Path: %s",
                 this->device_.c_str(), this->attribute_.c_str(), this->path_.c_str());
-  if (this->kfd_idle_interval_ != 0)
-    ESP_LOGCONFIG(TAG, "  KFD idle interval: %u ms", this->kfd_idle_interval_);
+  if (this->idle_interval_ != 0)
+    ESP_LOGCONFIG(TAG, "  Idle interval: %u ms", this->idle_interval_);
   LOG_UPDATE_INTERVAL(this);
 }
 
 void LinuxHwmonSensor::update() {
-  // Reads of an awake amdgpu reset its runtime-autosuspend timer, so throttle reads while idle (KFD processes hold the card awake anyway).
-  if (this->kfd_idle_interval_ != 0 && !kfd_busy() && millis() - this->last_read_ < this->kfd_idle_interval_)
+  // Reads of an awake amdgpu reset its runtime-autosuspend timer, so throttle reads while the
+  // value is stable: nothing is moving, so fast polling only buys noise and blocks suspension.
+  if (this->idle_interval_ != 0 && this->quiet_ && millis() - this->last_read_ < this->idle_interval_)
     return;
   this->last_read_ = millis();
   long long raw;
   int err = read_integer(this->path_, raw);
   if (err == 0) {
+    float value = raw * this->scale_;
+    // Quiet means the value moved less than 1% since the previous read. Zero is quiet only
+    // against zero, so waking up from an idle 0 W counts as a change.
+    this->quiet_ = this->last_value_ == 0.0f
+                       ? value == 0.0f
+                       : std::abs(value - this->last_value_) < 0.01f * std::abs(this->last_value_);
+    this->last_value_ = value;
     this->status_clear_warning();
-    this->publish_state(raw * this->scale_);
+    this->publish_state(value);
   } else if (err == EBUSY || err == EPERM) {
-    // Runtime-suspended: the driver refuses the read instead of waking the device.
+    // Runtime-suspended: the driver refuses the read instead of waking the device. A suspended
+    // card is idle by definition, so stay quiet and keep polling slowly.
+    this->quiet_ = true;
     this->status_clear_warning();
     this->publish_state(this->attribute_.starts_with("power") ? 0.0f : NAN);
   } else {

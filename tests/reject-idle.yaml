@@ -1,5 +1,5 @@
 esphome:
-  name: hwmon-reject-kfd-idle
+  name: hwmon-reject-idle
 
 host:
   mac_address: "02:00:00:00:00:04"
@@ -15,4 +15,4 @@ sensor:
     attribute: power1_average
     name: "Power"
     update_interval: 10s
-    kfd_idle_interval: 1s
+    idle_interval: 1s

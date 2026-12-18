@@ -1,7 +1,7 @@
 #!/bin/bash
 cd "$(dirname "$0")"
 rc=0
-for spec in config.yaml:pass reject-pwm.yaml:fail reject-humidity.yaml:fail reject-kfd-idle.yaml:fail; do
+for spec in config.yaml:pass reject-pwm.yaml:fail reject-humidity.yaml:fail reject-idle.yaml:fail; do
   yaml="${spec%%:*}"
   want="${spec##*:}"
   if out=$(uvx esphome config "$yaml" 2>&1); then

@@ -30,7 +30,7 @@ from esphome.const import (
 from esphome.types import ConfigType
 
 CONF_SCALE = "scale"
-CONF_KFD_IDLE_INTERVAL = "kfd_idle_interval"
+CONF_IDLE_INTERVAL = "idle_interval"
 
 linux_hwmon_ns = cg.esphome_ns.namespace("linux_hwmon")
 LinuxHwmonSensor = linux_hwmon_ns.class_(
@@ -70,12 +70,12 @@ def _apply_defaults(config: ConfigType) -> ConfigType:
     return dict(zip(DEFAULT_KEYS, DEFAULTS[match[1]])) | config
 
 
-def _check_kfd_idle(config: ConfigType) -> ConfigType:
-    if CONF_KFD_IDLE_INTERVAL in config:
-        if config[CONF_KFD_IDLE_INTERVAL] <= config[CONF_UPDATE_INTERVAL]:
+def _check_idle_interval(config: ConfigType) -> ConfigType:
+    if CONF_IDLE_INTERVAL in config:
+        if config[CONF_IDLE_INTERVAL] <= config[CONF_UPDATE_INTERVAL]:
             raise cv.Invalid(
-                "kfd_idle_interval must be strictly greater than update_interval",
-                path=[CONF_KFD_IDLE_INTERVAL],
+                "idle_interval must be strictly greater than update_interval",
+                path=[CONF_IDLE_INTERVAL],
             )
     return config
 
@@ -90,11 +90,11 @@ CONFIG_SCHEMA = cv.All(
             cv.Required(CONF_DEVICE): cv.All(cv.string_strict, cv.Length(min=1)),
             cv.Required(CONF_ATTRIBUTE): cv.string_strict,
             cv.Optional(CONF_SCALE): cv.float_,
-            cv.Optional(CONF_KFD_IDLE_INTERVAL): cv.positive_time_period_milliseconds,
+            cv.Optional(CONF_IDLE_INTERVAL): cv.positive_time_period_milliseconds,
         }
     )
     .extend(cv.polling_component_schema("60s")),
-    _check_kfd_idle,
+    _check_idle_interval,
 )
 
 
@@ -104,5 +104,5 @@ async def to_code(config: ConfigType) -> None:
     cg.add(var.set_device(config[CONF_DEVICE]))
     cg.add(var.set_attribute(config[CONF_ATTRIBUTE]))
     cg.add(var.set_scale(config[CONF_SCALE]))
-    if CONF_KFD_IDLE_INTERVAL in config:
-        cg.add(var.set_kfd_idle_interval(config[CONF_KFD_IDLE_INTERVAL].total_milliseconds))
+    if CONF_IDLE_INTERVAL in config:
+        cg.add(var.set_idle_interval(config[CONF_IDLE_INTERVAL].total_milliseconds))

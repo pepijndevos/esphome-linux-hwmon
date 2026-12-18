@@ -75,12 +75,13 @@ Configuration options:
 - `attribute` (**Required**): hwmon sysfs file name (e.g. `power1_average`, `temp1_input`, `fan1_input`).
 - `scale` (*Optional*): multiplier applied to the raw integer value.
 - `update_interval` (*Optional*, default `60s`): polling interval.
-- `kfd_idle_interval` (*Optional*): must be strictly greater than `update_interval`. While any KFD
-  (ROCm/HIP) process exists (`/sys/class/kfd/kfd/proc` non-empty) reads happen every
-  `update_interval`; otherwise reads are throttled to at most every `kfd_idle_interval`, so an idle
-  amdgpu can runtime-suspend. Keep it above the driver's `autosuspend_delay_ms` (5 s). Not tied to a
-  specific GPU — any KFD process counts — and graphics/video load without a KFD process is only
-  sampled every `kfd_idle_interval`.
+- `idle_interval` (*Optional*): must be strictly greater than `update_interval`. A read is *quiet*
+  when the value moved less than 1% since the previous read. While quiet, reads are throttled to at
+  most every `idle_interval`; a move of 1% or more snaps straight back to `update_interval`. This
+  lets an idle amdgpu runtime-suspend (keep it above the driver's `autosuspend_delay_ms`, 5 s) and
+  stops fast polling of a loaded-but-idle process. Trade-off: during a steady load samples are
+  `idle_interval` apart, so short transitions can be missed and energy is approximate — the error is
+  bounded by `idle_interval`, which is fine when you don't need to count every watt.
 - All standard ESPHome sensor options (`name`, `unit_of_measurement`, `device_class`, `state_class`, `accuracy_decimals`, `filters`, `internal`, ...).
 
 Default scaling and metadata are derived from the kernel hwmon ABI prefix (`freq` is an amdgpu

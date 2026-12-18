@@ -23,8 +23,8 @@ sensor:
     device: "0000:03:00.0"
     attribute: power1_average
     id: rx7600_power_raw
-    update_interval: 100ms
-    kfd_idle_interval: 10s
+    update_interval: 1s
+    idle_interval: 10s
     internal: true
 
   - platform: copy
